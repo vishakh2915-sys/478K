@@ -35,25 +35,51 @@ If you have permission to push to this repository, make sure Git is configured w
 
 ## Add or update a program
 
-After making a program change in VEXcode IQ, save or download the changed file to your computer. From the repository directory, run the uploader and provide a short change comment:
+After making a program change in VEXcode IQ, save or download the changed file to your computer. The uploader copies it into `programs/` using its filename, stages it, creates a Git commit with your comment, and pushes the commit to GitHub. A changed file with the same name updates the tracked program.
+
+### macOS/Linux: set up a one-command uploader
+
+On macOS, the default shell is usually Zsh, so add the function to `~/.zshrc`. If you use Bash, add it to `~/.bashrc` instead. Set `VEX_IQ_REPO` to the full path of your cloned repository (the example assumes it is `~/478K`):
 
 ```bash
-python scripts/update_project.py "/path/to/downloaded/program-file" --message "Describe the change"
+cat >> ~/.zshrc <<'EOF'
+export VEX_IQ_REPO="$HOME/478K"
+vexupload() {
+  if [ "$#" -lt 2 ]; then
+    echo 'Usage: vexupload <downloaded-file> "change comment"' >&2
+    return 2
+  fi
+  local file="$1"
+  shift
+  python3 "$VEX_IQ_REPO/scripts/update_project.py" "$file" --message "$*"
+}
+EOF
+source ~/.zshrc
 ```
 
-For example:
+For Bash, replace `~/.zshrc` with `~/.bashrc` in both commands. If your repository is not at `~/478K`, update the `VEX_IQ_REPO` path in the function before loading it. Then upload a file with one command:
 
 ```bash
-python scripts/update_project.py "C:\\Users\\Alex\\Downloads\\drive_control.py" --message "Tune turn speed"
+vexupload "$HOME/Downloads/drive_control.py" "Tune turn speed"
 ```
 
-The script copies the file into `programs/` using its filename, stages it, creates a Git commit with your comment, and pushes the commit to GitHub. Running it again with a changed file of the same name updates that tracked program. If you want to use another repository-relative destination, pass `--dest`, for example:
+The first push may ask you to authenticate with GitHub. If the push is rejected because someone else pushed first, run `git -C "$VEX_IQ_REPO" pull --rebase` and retry the upload.
+
+### Run the script directly
+
+You can also call the uploader without setting up a shell function:
 
 ```bash
-python scripts/update_project.py "~/Downloads/driver.vex" --dest "programs/competition/driver.vex" --message "Add competition driver"
+python3 scripts/update_project.py "/path/to/downloaded/program-file" --message "Describe the change"
 ```
 
-Python 3 and Git must be installed. Run the command from anywhere after cloning; the script locates the repository based on its own location. The first push may ask you to authenticate with GitHub. If the push is rejected because someone else pushed first, run `git pull --rebase` in the repository and then run the uploader again.
+For example, to choose a different repository-relative destination:
+
+```bash
+python3 scripts/update_project.py "$HOME/Downloads/driver.vex" --dest "programs/competition/driver.vex" --message "Add competition driver"
+```
+
+Python 3 and Git must be installed. The script locates the repository based on its own location, so you can run it from anywhere.
 
 ### Windows shortcut
 
