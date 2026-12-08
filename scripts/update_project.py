@@ -14,12 +14,15 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DESTINATION = Path("programs")
 
 
-def run_git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+def run_git(
+    *args: str, check: bool = True, capture_output: bool = False
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         ["git", *args],
         cwd=REPO_ROOT,
         text=True,
         check=check,
+        capture_output=capture_output,
     )
 
 
@@ -80,7 +83,7 @@ def main() -> int:
 
     run_git("commit", "-m", args.message)
 
-    branch = run_git("branch", "--show-current", check=False)
+    branch = run_git("branch", "--show-current", check=False, capture_output=True)
     current_branch = branch.stdout.strip() if branch.returncode == 0 else ""
     if not current_branch:
         print(
