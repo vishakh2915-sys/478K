@@ -2,6 +2,26 @@
 
 This repository tracks the VEX IQ robot programs for team 478K. The `programs/` directory is the default place for uploaded project files.
 
+## Install Git on macOS
+
+The simplest option is Apple's Command Line Tools, which include Git. Open Terminal and run:
+
+```bash
+xcode-select --install
+```
+
+A dialog will appear; choose **Install** and follow the prompts. When installation is complete, verify Git is available:
+
+```bash
+git --version
+```
+
+If you already use Homebrew, you can instead install Git with:
+
+```bash
+brew install git
+```
+
 ## Clone the repository
 
 Install [Git](https://git-scm.com/downloads), then open a terminal (or Git Bash on Windows) and run:
